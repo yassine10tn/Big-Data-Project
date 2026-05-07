@@ -1,0 +1,81 @@
+services:
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: namenode
+    ports:
+      - "9870:9870"   # UI Web
+      - "9000:9000"   # RPC HDFS
+    environment:
+      - CLUSTER_NAME=test-cluster # nom du clusternom du cluster
+      - CORE_CONF_fs_defaultFS=hdfs://namenode:9000 # qdress mtaa hdfs  
+    volumes:
+      - namenode_data:/hadoop/dfs/name
+      - ./hdfs-site.xml:/etc/hadoop/hdfs-site.xml
+
+  secondarynamenode: #checkpoint
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: secondarynamenode
+    depends_on:
+      - namenode
+    ports:
+      - "50090:50090" 
+    environment:
+      SERVICE_PRECONDITION: "namenode:9870"   # Attend que l'UI soit up
+      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+      
+  # stockqge 
+  datanode1:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    container_name: datanode1
+    depends_on:
+      - namenode
+    environment:
+      SERVICE_PRECONDITION: "namenode:9870"
+      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+    volumes:
+      - datanode1_data:/hadoop/dfs/data
+
+  datanode2:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    container_name: datanode2
+    depends_on:
+      - namenode
+    environment:
+      SERVICE_PRECONDITION: "namenode:9870"
+      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+    volumes:
+      - datanode2_data:/hadoop/dfs/data
+
+  resourcemanager:
+    image: bde2020/hadoop-resourcemanager:2.0.0-hadoop3.2.1-java8
+    container_name: resourcemanager
+    depends_on:
+      - namenode
+    ports:
+      - "8088:8088"
+    environment:
+      SERVICE_PRECONDITION: "namenode:9870"
+      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+
+  nodemanager1:
+    image: bde2020/hadoop-nodemanager:2.0.0-hadoop3.2.1-java8
+    container_name: nodemanager1
+    depends_on:
+      - resourcemanager
+    environment:
+      SERVICE_PRECONDITION: "resourcemanager:8088"
+      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+
+  nodemanager2:
+    image: bde2020/hadoop-nodemanager:2.0.0-hadoop3.2.1-java8
+    container_name: nodemanager2
+    depends_on:
+      - resourcemanager
+    environment:
+      SERVICE_PRECONDITION: "resourcemanager:8088"
+      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+
+volumes:
+  namenode_data:
+  datanode1_data:
+  datanode2_data:
