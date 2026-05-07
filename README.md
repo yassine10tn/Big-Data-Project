@@ -156,23 +156,6 @@ All services run inside Docker containers.
 
 ---
 
-## 📸 Screenshots
-
-You can add screenshots here later:
-
-- Hadoop Web UI
-- Docker containers
-- HDFS directories
-- Terminal execution
-- MapReduce results
-
-Example:
-
-```markdown
-![Hadoop UI](screenshots/hadoop-ui.png)
-```
-
----
 
 ## 📚 Dataset
 
